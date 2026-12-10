@@ -1,0 +1,11 @@
+{% extends "waitlist/base.html" %}
+{% block content %}
+<h1>Ce soir, tu vas voir quoi, et avec qui ?</h1>
+<p>Les films à l'affiche, les sorties entre potes, ton journal ciné et ce que te coûte vraiment ta place avec ta carte illimitée.</p>
+<p>Ton historique Letterboxd s'importe et se réexporte.</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Je veux tester en premier</button>
+</form>
+{% endblock %}

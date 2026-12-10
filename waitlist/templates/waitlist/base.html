@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Omerta, le ciné entre potes{% endblock %}</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0 auto; max-width: 34rem; padding: 2rem 1.25rem; font: 1.05rem/1.6 system-ui, sans-serif; background: #111316; color: #eceef1; }
+    h1 { line-height: 1.15; }
+    a { color: #f4b942; }
+    input, select, button { font: inherit; padding: .7rem; border-radius: .5rem; border: 1px solid #444; }
+    input:not([type=checkbox]), select, button { width: 100%; box-sizing: border-box; }
+    button { background: #f4b942; color: #111316; font-weight: 700; border: 0; cursor: pointer; }
+    footer { margin-top: 3rem; font-size: .85rem; opacity: .7; }
+  </style>
+</head>
+<body>
+  <main>{% block content %}{% endblock %}</main>
+  <footer><a href="{% url 'privacy' %}">Confidentialité</a></footer>
+</body>
+</html>

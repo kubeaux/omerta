@@ -17,4 +17,9 @@ def thanks(request):
 
 
 def privacy(request):
-    return render(request, "waitlist/privacy.html", {"contact": settings.CONTACT_EMAIL})
+    context = {"contact": settings.CONTACT_EMAIL, "controller": settings.CONTROLLER_NAME}
+    return render(request, "waitlist/privacy.html", context)
+
+
+def legal(request):
+    return render(request, "waitlist/legal.html", {"contact": settings.CONTACT_EMAIL})

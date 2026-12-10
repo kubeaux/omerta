@@ -8,7 +8,7 @@ class SignupTests(TestCase):
     data = {"email": "Ami@Example.com", "card": "ugc", "city": "Paris", "consent": "on"}
 
     def test_pages_load(self):
-        for name in ["home", "thanks", "privacy"]:
+        for name in ["home", "thanks", "privacy", "legal"]:
             self.assertEqual(self.client.get(reverse(name)).status_code, 200)
 
     def test_signup_is_saved_once(self):

@@ -5,6 +5,6 @@ from .models import Signup
 
 @admin.register(Signup)
 class SignupAdmin(admin.ModelAdmin):
-    list_display = ["email", "card", "city", "created_at"]
-    list_filter = ["card", "city"]
-    search_fields = ["email"]
+    list_display = ["email", "status", "promo", "created_at"]
+    list_filter = ["status", "promo"]
+    search_fields = ["email", "promo"]

@@ -1,0 +1,22 @@
+{% load journal_extras %}
+<div class="card">
+  <div class="row">
+    {% if show_film %}
+      <div style="width:4.5rem;flex:none"><a href="{% url 'film_detail' entry.film.pk %}">{% include "catalog/_poster.html" with url=entry.film.poster_url title=entry.film.title %}</a></div>
+    {% endif %}
+    <div class="grow">
+      {% if show_user %}<a href="{% url 'profile' entry.user.username %}"><strong>{{ entry.user.username }}</strong></a> a vu {% endif %}
+      {% if show_film %}<strong><a href="{% url 'film_detail' entry.film.pk %}">{{ entry.film.title }}</a></strong>{% if entry.film.year %} <span class="muted">({{ entry.film.year }})</span>{% endif %}<br>{% endif %}
+      {% if entry.rating %}<span class="stars" title="{{ entry.rating }} / 5">{{ entry.rating|stars }}</span>{% endif %}
+      {% if entry.liked %}<span class="stars" title="Coup de cœur">♥</span>{% endif %}
+      {% if entry.rewatch %}<span class="muted">↻ revu</span>{% endif %}
+      <span class="muted">· {{ entry.watched_on|date:"j F Y" }}</span>
+      {% if entry.review %}<p class="review">{{ entry.review }}</p>{% endif %}
+      {% if entry.review and entry.user_id != user.id %}<a class="muted" href="{% url 'report_entry' entry.pk %}">Signaler</a>{% endif %}
+      {% if show_actions and entry.user_id == user.id %}
+        <a href="{% url 'log_edit' entry.pk %}">Modifier</a>
+        <form method="post" action="{% url 'log_delete' entry.pk %}" style="display:inline">{% csrf_token %}<button class="link" type="submit">Supprimer</button></form>
+      {% endif %}
+    </div>
+  </div>
+</div>

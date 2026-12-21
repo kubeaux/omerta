@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Listes</h1>
+  <a class="btn" href="{% url 'lists:create' %}">+ Nouvelle liste</a>
+</div>
+{% for l in lists %}
+  <article class="card">
+    <h2><a href="{% url 'lists:detail' l.owner.username l.slug %}">{{ l.title }}</a></h2>
+    <p class="muted">Par {{ l.owner }} · {{ l.item_count }} élément(s){% if l.is_collaborative %} · collaborative{% endif %}{% if not l.is_public %} · privée{% endif %}</p>
+    {% if l.description %}<p>{{ l.description }}</p>{% endif %}
+  </article>
+{% empty %}
+  <p class="muted">Aucune liste pour l'instant.</p>
+{% endfor %}
+{% endblock %}

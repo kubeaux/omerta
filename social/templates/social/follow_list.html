@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block title %}{{ title|capfirst }} de {{ member.username }} · Omerta{% endblock %}
+{% block content %}
+<h1><a href="{% url 'profile' member.username %}">{{ member.username }}</a> · {{ title }}</h1>
+<div class="tabs">
+  {% if kind == "abonnes" %}<strong>Abonnés</strong>{% else %}<a href="{% url 'followers' member.username %}">Abonnés</a>{% endif %}
+  {% if kind == "abonnements" %}<strong>Abonnements</strong>{% else %}<a href="{% url 'following' member.username %}">Abonnements</a>{% endif %}
+</div>
+{% for member in page %}
+  <div class="card"><a href="{% url 'profile' member.username %}"><strong>{{ member.username }}</strong></a>{% if member.promo %}<span class="muted"> · {{ member.promo }}</span>{% endif %}</div>
+{% empty %}
+  <p class="muted">Personne pour l'instant.</p>
+{% endfor %}
+{% include "core/_pagination.html" %}
+{% endblock %}

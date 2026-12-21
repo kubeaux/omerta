@@ -1,0 +1,35 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Scènes, pièces & courts</h1>
+  <a class="btn" href="{% url 'community:work_create' %}">+ Ajouter</a>
+</div>
+<form method="get" class="card filters">
+  <div>
+    <label for="q">Titre ou auteur</label>
+    <input id="q" name="q" value="{{ q }}" placeholder="Tchékhov, Incendies…">
+  </div>
+  <div>
+    <label for="kind">Type</label>
+    <select id="kind" name="kind">
+      <option value="">Tous</option>
+      {% for val, label in kinds %}
+        <option value="{{ val }}" {% if selected_kind == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="btn" type="submit">Filtrer</button>
+</form>
+{% for w in works %}
+  <article class="card row">
+    {% if w.poster %}<img class="work-poster" src="{{ w.poster.url }}" alt="{{ w.title }}">{% endif %}
+    <div class="grow">
+      <span class="badge">{{ w.get_kind_display }}</span>
+      <h2><a href="{% url 'community:work_detail' w.slug %}">{{ w.title }}</a></h2>
+      <p class="muted">{{ w.author_or_director }}{% if w.year %} · {{ w.year }}{% endif %}{% if w.venue %} · {{ w.venue }}{% endif %} · {{ w.credit_count }} crédit(s)</p>
+    </div>
+  </article>
+{% empty %}
+  <p class="muted">Aucune œuvre trouvée.</p>
+{% endfor %}
+{% endblock %}

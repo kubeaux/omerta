@@ -1,0 +1,18 @@
+{% extends "core/base.html" %}
+{% block title %}À voir · {{ member.username }} · Omerta{% endblock %}
+{% block content %}
+<h1><a href="{% url 'profile' member.username %}">{{ member.username }}</a> · à voir</h1>
+<div class="tabs">
+  <a href="{% url 'diary' member.username %}">Journal</a>
+  <strong>À voir</strong>
+</div>
+<ul class="grid">
+  {% for item in page %}
+    <li><a href="{% url 'film_detail' item.film.pk %}">{% include "catalog/_poster.html" with url=item.film.poster_url title=item.film.title %}
+      <strong>{{ item.film.title }}</strong></a>{% if item.film.year %}<div class="muted">{{ item.film.year }}</div>{% endif %}</li>
+  {% empty %}
+    <li class="muted" style="grid-column:1/-1">Rien dans cette liste pour l'instant.</li>
+  {% endfor %}
+</ul>
+{% include "core/_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "core/base.html" %}
+{% block title %}{{ profile_user.username }} · Omerta{% endblock %}
+{% block content %}
+<h1>{{ profile_user.username }}</h1>
+{% if profile_user.promo %}<p class="muted">{{ profile_user.promo }}</p>{% endif %}
+{% if profile_user.bio %}<p>{{ profile_user.bio }}</p>{% endif %}
+{% if profile_user == user %}
+  <p>
+    <a class="button secondary" href="{% url 'profile_edit' %}">Modifier mon profil</a>
+    <a class="button secondary" href="{% url 'import_upload' %}">Importer / exporter</a>
+  </p>
+{% else %}
+  <form method="post" action="{% url 'follow_toggle' profile_user.username %}">
+    {% csrf_token %}
+    <button type="submit" class="{% if is_following %}secondary{% endif %}">{% if is_following %}Ne plus suivre{% else %}Suivre{% endif %}</button>
+    <a class="muted" href="{% url 'report_profile' profile_user.username %}">Signaler ce profil</a>
+  </form>
+{% endif %}
+<p class="muted">
+  <a href="{% url 'followers' profile_user.username %}">{{ followers_count }} abonné{{ followers_count|pluralize }}</a>
+  · <a href="{% url 'following' profile_user.username %}">{{ following_count }} abonnement{{ following_count|pluralize }}</a>
+</p>
+
+<p>
+  <a href="{% url 'diary' profile_user.username %}"><strong>{{ stats.entries_count }}</strong> passage{{ stats.entries_count|pluralize }}</a>
+  · <a href="{% url 'watchlist' profile_user.username %}"><strong>{{ watchlist_count }}</strong> à voir</a>
+  {% if stats.average %}· note moyenne <strong>{{ stats.average|floatformat:1 }}</strong>{% endif %}
+</p>
+
+{% if recent_entries %}
+  <h2>Derniers films vus</h2>
+  <ul class="grid">
+    {% for entry in recent_entries %}
+      <li><a href="{% url 'film_detail' entry.film.pk %}">{% include "catalog/_poster.html" with url=entry.film.poster_url title=entry.film.title %}</a></li>
+    {% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}

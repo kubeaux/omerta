@@ -1,0 +1,31 @@
+{% extends "core/base.html" %}
+{% block content %}
+<article class="card">
+  <p class="muted"><a href="{% url 'profile' entry.user.username %}">{{ entry.user }}</a> · vu le {{ entry.watched_on|date:"d/m/Y" }}</p>
+  <h1><a href="{% url 'film_detail' entry.film_id %}">{{ entry.film }}</a></h1>
+  {% if entry.rating %}<p class="stars">{{ entry.rating }} / 5</p>{% endif %}
+  {% if entry.review %}<p class="review">{{ entry.review }}</p>{% endif %}
+  <div class="actions">
+    {% include "social/interactions/_like_button.html" with entry=entry like_count=like_count user_liked=user_liked %}
+    <a class="muted" href="{% url 'report_entry' entry.pk %}">Signaler</a>
+  </div>
+</article>
+<h2>Commentaires ({{ comments|length }})</h2>
+{% for c in comments %}
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;gap:.5rem">
+      <span><strong><a href="{% url 'profile' c.author.username %}">{{ c.author }}</a></strong> <span class="muted">· {{ c.created_at|date:"d/m/Y H:i" }}</span></span>
+      <a class="muted" href="{% url 'community:report_target' 'entry_comment' c.pk %}">Signaler</a>
+    </div>
+    <p>{{ c.body|linebreaksbr }}</p>
+  </div>
+{% empty %}
+  <p class="muted">Aucun commentaire pour le moment.</p>
+{% endfor %}
+<form method="post" action="{% url 'interactions:entry_comment_create' entry.pk %}" class="card">
+  {% csrf_token %}
+  <label for="body">Commenter</label>
+  <textarea id="body" name="body" rows="3" required></textarea>
+  <p style="margin-top:.6rem"><button class="btn" type="submit">Publier</button></p>
+</form>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" {% if multipart %}enctype="multipart/form-data"{% endif %} class="card">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <p><button class="btn" type="submit">{{ submit_label|default:"Enregistrer" }}</button></p>
+</form>
+{% endblock %}

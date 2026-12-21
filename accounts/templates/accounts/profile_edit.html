@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% block title %}Modifier mon profil · Omerta{% endblock %}
+{% block content %}
+<h1>Modifier mon profil</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Enregistrer</button>
+  <a class="button secondary" href="{% url 'me' %}">Annuler</a>
+</form>
+<p class="muted"><a href="{% url 'account_data' %}">Mes données : télécharger ou supprimer mon compte</a></p>
+{% endblock %}

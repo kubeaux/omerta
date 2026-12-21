@@ -1,0 +1,12 @@
+<div id="event-rsvp-{{ event.pk }}" class="actions">
+  <form method="post" action="{% url 'community:event_rsvp' event.pk %}" hx-post="{% url 'community:event_rsvp' event.pk %}" hx-target="#event-rsvp-{{ event.pk }}" hx-swap="outerHTML">
+    {% csrf_token %}
+    <input type="hidden" name="status" value="going">
+    <button class="{% if user_status == 'going' %}btn{% else %}btn btn-ghost{% endif %}" type="submit">J'y vais ({{ going_count }})</button>
+  </form>
+  <form method="post" action="{% url 'community:event_rsvp' event.pk %}" hx-post="{% url 'community:event_rsvp' event.pk %}" hx-target="#event-rsvp-{{ event.pk }}" hx-swap="outerHTML">
+    {% csrf_token %}
+    <input type="hidden" name="status" value="interested">
+    <button class="{% if user_status == 'interested' %}btn{% else %}btn btn-ghost{% endif %}" type="submit">Intéressé ({{ interested_count }})</button>
+  </form>
+</div>

@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Mon profil acteur</h1>
+{% if user.avatar %}<p><img class="avatar-lg" src="{{ user.avatar.url }}" alt="{{ user.username }}"></p>{% endif %}
+<form method="post" enctype="multipart/form-data" class="card">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <p><button class="btn" type="submit">Enregistrer</button></p>
+</form>
+{% endblock %}

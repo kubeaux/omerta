@@ -1,0 +1,4 @@
+<form id="entry-like-{{ entry.pk }}" method="post" action="{% url 'interactions:entry_like_toggle' entry.pk %}" hx-post="{% url 'interactions:entry_like_toggle' entry.pk %}" hx-target="#entry-like-{{ entry.pk }}" hx-swap="outerHTML">
+  {% csrf_token %}
+  <button class="{% if user_liked %}btn{% else %}btn btn-ghost{% endif %}" type="submit">♥ {{ like_count }}</button>
+</form>

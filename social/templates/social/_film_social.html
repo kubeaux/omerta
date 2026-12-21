@@ -1,0 +1,22 @@
+{% load journal_extras %}
+<section>
+  {% if promo_stats and promo_stats.members_count %}
+    <h2>Ce qu'en pense ta promo</h2>
+    <p>
+      {{ promo_stats.members_count }} membre{{ promo_stats.members_count|pluralize }} de « {{ promo }} » {{ promo_stats.members_count|pluralize:"l'a,l'ont" }} vu
+      {% if promo_stats.ratings_count %}· moyenne <span class="stars">{{ promo_stats.average|floatformat:1 }} / 5</span> ({{ promo_stats.ratings_count }} note{{ promo_stats.ratings_count|pluralize }}){% endif %}
+    </p>
+  {% elif not promo %}
+    <p class="muted">Renseigne ta promo dans <a href="{% url 'profile_edit' %}">ton profil</a> pour voir ce qu'en pense ta promo.</p>
+  {% endif %}
+
+  {% if friends_entries %}
+    <h2>Les membres que tu suis</h2>
+    {% for entry in friends_entries %}{% include "journal/_entry.html" with entry=entry show_user=True %}{% endfor %}
+  {% endif %}
+
+  {% if network_reviews %}
+    <h2>Avis des membres</h2>
+    {% for entry in network_reviews %}{% include "journal/_entry.html" with entry=entry show_user=True %}{% endfor %}
+  {% endif %}
+</section>

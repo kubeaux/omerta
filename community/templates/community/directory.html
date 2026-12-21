@@ -1,0 +1,54 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Annuaire</h1>
+  <a class="btn btn-ghost" href="{% url 'community:actor_profile_edit' %}">Compléter mon profil</a>
+</div>
+<form method="get" class="card filters">
+  <div>
+    <label for="q">Nom / promo</label>
+    <input id="q" name="q" value="{{ q }}" placeholder="Pseudo, promo…">
+  </div>
+  <div>
+    <label for="campus">Campus</label>
+    <select id="campus" name="campus">
+      <option value="">Tous</option>
+      {% for val, label in campuses %}
+        <option value="{{ val }}" {% if selected_campus == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="track">Cursus</label>
+    <select id="track" name="track">
+      <option value="">Tous</option>
+      {% for val, label in tracks %}
+        <option value="{{ val }}" {% if selected_track == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <label style="display:flex;align-items:center;gap:.35rem;margin:.4rem 0"><input type="checkbox" name="scenes" value="1" {% if scenes %}checked{% endif %}>Dispo scène</label>
+  <label style="display:flex;align-items:center;gap:.35rem;margin:.4rem 0"><input type="checkbox" name="shoots" value="1" {% if shoots %}checked{% endif %}>Dispo tournage</label>
+  <button class="btn" type="submit">Filtrer</button>
+</form>
+{% for m in members %}
+  <article class="card row">
+    {% if m.avatar %}<img class="avatar" src="{{ m.avatar.url }}" alt="{{ m.username }}">{% endif %}
+    <div class="grow">
+      <strong><a href="{% url 'profile' m.username %}">{{ m.username }}</a></strong>
+      {% if m.is_verified_student %}<span class="badge-accent">Vérifié</span>{% endif %}
+      <div>
+        {% if m.campus %}<span class="badge">{{ m.get_campus_display }}</span>{% endif %}
+        {% if m.track %}<span class="badge">{{ m.get_track_display }}</span>{% endif %}
+        {% if m.year_level %}<span class="badge">{{ m.year_level }}</span>{% endif %}
+        {% if m.available_for_scenes %}<span class="badge">Dispo scène</span>{% endif %}
+        {% if m.available_for_shoots %}<span class="badge">Dispo tournage</span>{% endif %}
+      </div>
+      {% if m.bio %}<p class="muted" style="margin:.35rem 0 0">{{ m.bio }}</p>{% endif %}
+      {% if m.showreel_url %}<p style="margin:.3rem 0 0"><a href="{{ m.showreel_url }}" target="_blank" rel="noopener noreferrer">Voir la bande démo →</a></p>{% endif %}
+    </div>
+  </article>
+{% empty %}
+  <p class="muted">Aucun membre ne correspond aux filtres.</p>
+{% endfor %}
+{% endblock %}

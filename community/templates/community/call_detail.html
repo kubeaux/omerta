@@ -1,0 +1,38 @@
+{% extends "core/base.html" %}
+{% block content %}
+<article class="card">
+  <span class="badge">{{ call.get_category_display }}</span>
+  {% if call.campus %}<span class="badge">{{ call.campus }}</span>{% endif %}
+  {% if not call.is_open %}<span class="badge">Clôturée</span>{% endif %}
+  <h1>{{ call.title }}</h1>
+  <p class="muted">Par <a href="{% url 'profile' call.author.username %}">{{ call.author }}</a> · {{ call.created_at|date:"d/m/Y H:i" }}{% if call.group %} · <a href="{% url 'community:group_detail' call.group.slug %}">{{ call.group.name }}</a>{% endif %}</p>
+  <p>{{ call.body|linebreaksbr }}</p>
+  <div class="actions">
+    {% if call.author_id == user.id %}
+      <form method="post" action="{% url 'community:call_toggle_open' call.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-ghost" type="submit">{% if call.is_open %}Clôturer{% else %}Rouvrir{% endif %}</button>
+      </form>
+    {% endif %}
+    <a class="muted" href="{% url 'community:report_target' 'call' call.pk %}">Signaler</a>
+  </div>
+</article>
+<h2>Réponses ({{ replies|length }})</h2>
+{% for r in replies %}
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;gap:.5rem">
+      <span><strong><a href="{% url 'profile' r.author.username %}">{{ r.author }}</a></strong> <span class="muted">· {{ r.created_at|date:"d/m/Y H:i" }}</span></span>
+      <a class="muted" href="{% url 'community:report_target' 'call_reply' r.pk %}">Signaler</a>
+    </div>
+    <p>{{ r.body|linebreaksbr }}</p>
+  </div>
+{% empty %}
+  <p class="muted">Aucune réponse pour le moment.</p>
+{% endfor %}
+<form method="post" action="{% url 'community:call_reply' call.pk %}" class="card">
+  {% csrf_token %}
+  <label for="body">Répondre</label>
+  <textarea id="body" name="body" rows="3" required></textarea>
+  <p style="margin-top:.6rem"><button class="btn" type="submit">Envoyer</button></p>
+</form>
+{% endblock %}

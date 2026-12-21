@@ -1,0 +1,31 @@
+{% extends "core/base.html" %}
+{% block content %}
+<article class="card row">
+  {% if work.poster %}<img class="work-poster" src="{{ work.poster.url }}" alt="{{ work.title }}">{% endif %}
+  <div class="grow">
+    <span class="badge">{{ work.get_kind_display }}</span>
+    <h1>{{ work.title }}</h1>
+    <p class="muted">{{ work.author_or_director }}{% if work.year %} · {{ work.year }}{% endif %}{% if work.venue %} · {{ work.venue }}{% endif %}</p>
+    {% if work.synopsis %}<p>{{ work.synopsis|linebreaksbr }}</p>{% endif %}
+    <a class="muted" href="{% url 'community:report_target' 'work' work.pk %}">Signaler</a>
+  </div>
+</article>
+<h2>Crédits</h2>
+{% for cr in work.credits.all %}
+  <div class="card"><strong><a href="{% url 'profile' cr.user.username %}">{{ cr.user }}</a></strong> — {{ cr.role }}{% if cr.character_name %} ({{ cr.character_name }}){% endif %}</div>
+{% empty %}
+  <p class="muted">Aucun crédit lié pour l'instant.</p>
+{% endfor %}
+<form method="post" action="{% url 'community:work_add_credit' work.slug %}" class="card">
+  {% csrf_token %}
+  <strong>Créditer un membre</strong>
+  {{ credit_form.as_p }}
+  <button class="btn" type="submit">Ajouter ce crédit</button>
+</form>
+{% if related_lists %}
+  <h2>Présent dans les listes</h2>
+  {% for l in related_lists %}
+    <div class="card"><a href="{% url 'lists:detail' l.owner.username l.slug %}"><strong>{{ l.title }}</strong></a> <span class="muted">par {{ l.owner }}</span></div>
+  {% endfor %}
+{% endif %}
+{% endblock %}

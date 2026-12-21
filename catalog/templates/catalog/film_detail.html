@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% block title %}{{ film.title }} · Omerta{% endblock %}
+{% block content %}
+<div class="row">
+  <div style="width:9.5rem;flex:none">{% include "catalog/_poster.html" with url=film.poster_url title=film.title %}</div>
+  <div class="grow">
+    <h1>{{ film.title }}{% if film.year %} <span class="muted">({{ film.year }})</span>{% endif %}</h1>
+    {% if film.original_title and film.original_title != film.title %}<p class="muted">Titre original : {{ film.original_title }}</p>{% endif %}
+    {% if film.overview %}<p>{{ film.overview }}</p>{% else %}<p class="muted">Pas de synopsis.</p>{% endif %}
+  </div>
+</div>
+{% include "journal/_film_panel.html" %}
+{% include "social/_film_social.html" %}
+{% endblock %}

@@ -1,0 +1,13 @@
+<div class="card row">
+  <div class="grow">
+    <a href="{% url 'profile' member.username %}"><strong>{{ member.username }}</strong></a>
+    {% if member.promo %}<span class="muted"> · {{ member.promo }}</span>{% endif %}
+    {% if member.bio %}<div class="muted">{{ member.bio }}</div>{% endif %}
+  </div>
+  {% if member.pk != user.pk %}
+    <form method="post" action="{% url 'follow_toggle' member.username %}">
+      {% csrf_token %}
+      <button type="submit" class="{% if member.is_followed %}secondary{% endif %}">{% if member.is_followed %}Ne plus suivre{% else %}Suivre{% endif %}</button>
+    </form>
+  {% endif %}
+</div>

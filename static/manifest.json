@@ -1,0 +1,8 @@
+{
+  "name": "Omerta",
+  "short_name": "Omerta",
+  "start_url": "/fil/",
+  "display": "standalone",
+  "background_color": "#111316",
+  "theme_color": "#111316"
+}

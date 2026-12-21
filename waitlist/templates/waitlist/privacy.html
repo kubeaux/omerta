@@ -2,8 +2,30 @@
 {% block title %}Confidentialité{% endblock %}
 {% block content %}
 <h1>Confidentialité</h1>
-<p>Nous enregistrons ton e-mail, ton statut (élève actuel, ancien élève ou autre) et, si tu la donnes, ta promo ou ta classe. Ces données servent uniquement à te prévenir du lancement et à comprendre qui est intéressé. Nous ne conservons pas ta réponse à la case « J'ai 15 ans ou plus » : elle sert seulement à valider l'inscription.</p>
-<p>Responsable du traitement : {{ controller }}. Les données sont hébergées en France par Scalingo SAS, qui agit comme sous-traitant.</p>
-<p>La base légale est ton consentement. Elles ne sont ni vendues ni utilisées pour de la publicité, et sont supprimées au plus tard 12 mois après ton inscription.</p>
-<p>Pour y accéder, les corriger ou les supprimer, écris à <a href="mailto:{{ contact }}">{{ contact }}</a>. Tu peux aussi saisir la CNIL.</p>
+<p>Responsable du traitement : {{ controller }}. Contact : <a href="mailto:{{ contact }}">{{ contact }}</a>. Les données sont hébergées en France par Scalingo SAS, qui agit comme sous-traitant. Elles ne sont ni vendues ni utilisées pour de la publicité.</p>
+
+<h2>Liste d'attente</h2>
+<p>Nous enregistrons ton e-mail, ton statut (élève actuel, ancien élève ou autre) et, si tu la donnes, ta promo ou ta classe. Ces données servent uniquement à te prévenir du lancement et à comprendre qui est intéressé. Nous ne conservons pas ta réponse à la case « J'ai 15 ans ou plus » : elle sert seulement à valider l'inscription. La base légale est ton consentement ; les données sont supprimées au plus tard 12 mois après ton inscription.</p>
+
+<h2>Compte membre</h2>
+<p>L'accès aux comptes est réservé aux personnes de {{ min_age }} ans ou plus, sur invitation. Pour créer et faire fonctionner ton compte, nous enregistrons :</p>
+<ul>
+  <li>ton pseudo, ton e-mail et ton mot de passe (conservé sous une forme chiffrée irréversible) ;</li>
+  <li>ta présentation et ta promo, si tu les renseignes ;</li>
+  <li>ton activité : les films que tu as vus avec leur date, ta note, ton avis, « revu » et « coup de cœur », ta liste « à voir », les membres que tu suis, les signalements que tu envoies ;</li>
+  <li>les lignes de tes fichiers d'import, pendant 30 jours au plus (les passages importés, eux, restent dans ton journal).</li>
+</ul>
+<p>La base légale est l'exécution du service que tu demandes en créant un compte. Ces données sont conservées tant que ton compte existe.</p>
+
+<h2>Qui voit quoi</h2>
+<p>Ton profil, tes passages, tes notes, tes avis, ta liste « à voir » et tes abonnements sont visibles par les autres membres connectés. Ils ne sont pas publics et ne sont pas référencés par les moteurs de recherche. Les signalements sont lus par l'équipe d'Omerta ; la personne signalée n'en est pas informée.</p>
+
+<h2>Autres destinataires</h2>
+<p>Les informations sur les films (titres, synopsis, affiches) viennent de <a href="https://www.themoviedb.org">TMDB</a>. Quand tu cherches un film, le texte de ta recherche est envoyé à TMDB depuis nos serveurs, sans ton identité. Les affiches sont chargées directement depuis les serveurs de TMDB : TMDB peut donc voir ton adresse IP et le type de ton navigateur. L'hébergeur peut aussi conserver des journaux techniques (adresses IP) pour la sécurité du service.</p>
+
+<h2>Cookies</h2>
+<p>Nous utilisons uniquement des cookies indispensables : ta session de connexion et la protection contre les formulaires frauduleux. Aucun cookie publicitaire ni de mesure d'audience.</p>
+
+<h2>Tes droits</h2>
+<p>Une fois connecté, la page « Mes données » te permet de <strong>télécharger</strong> toutes tes données et de <strong>supprimer</strong> ton compte immédiatement et définitivement. Tu peux corriger ton profil à tout moment. Pour toute autre demande (accès, rectification, opposition, limitation), écris à <a href="mailto:{{ contact }}">{{ contact }}</a>. Tu peux aussi saisir la CNIL.</p>
 {% endblock %}

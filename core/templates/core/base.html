@@ -1,0 +1,51 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111316">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="{% static 'manifest.json' %}">
+  <title>{% block title %}Omerta{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/htmx.min.js' %}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <nav>
+    <a class="brand" href="{% if user.is_authenticated %}{% url 'feed' %}{% else %}{% url 'home' %}{% endif %}">OMERTA</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'feed' %}">Fil</a>
+      <a href="{% url 'community:calls' %}">Annonces</a>
+      <a href="{% url 'community:events' %}">Agenda</a>
+      <a href="{% url 'community:works' %}">Scènes</a>
+      <a href="{% url 'community:groups' %}">Groupes</a>
+      <a href="{% url 'community:directory' %}">Annuaire</a>
+      <a href="{% url 'lists:index' %}">Listes</a>
+      <a href="{% url 'search' %}">Films</a>
+      <a href="{% url 'diary' user.username %}">Journal</a>
+      <a href="{% url 'watchlist' user.username %}">À voir</a>
+    {% endif %}
+    {% block nav_links %}{% endblock %}
+    <span class="spacer"></span>
+    {% if user.is_authenticated %}
+      <a href="{% url 'notifications:inbox' %}">Notifs{% include "notifications/_badge.html" with count=unread_notifications_count %}</a>
+      <a href="{% url 'community:invites' %}">Inviter</a>
+      <a href="{% url 'me' %}">{{ user.username }}</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link" type="submit">Déconnexion</button></form>
+    {% else %}
+      <a href="{% url 'login' %}">Connexion</a>
+    {% endif %}
+  </nav>
+  <main>
+    {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <a href="{% url 'privacy' %}">Confidentialité</a> · <a href="{% url 'legal' %}">Mentions légales</a>
+    {% if user.is_authenticated %} · <a href="{% url 'community:actor_profile_edit' %}">Profil acteur</a> · <a href="{% url 'members' %}">Membres</a>{% endif %}<br>
+    Plateforme indépendante créée par des élèves, non affiliée au Cours Florent.<br>
+    Les données de films proviennent de TMDB. Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.
+  </footer>
+</body>
+</html>

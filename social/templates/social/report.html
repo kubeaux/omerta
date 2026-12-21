@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block title %}Signaler · Omerta{% endblock %}
+{% block content %}
+<h1>Signaler {{ target }}</h1>
+{% if entry and entry.review %}<div class="card"><p class="review">{{ entry.review }}</p></div>{% endif %}
+<p class="muted">Ton signalement est lu par l'équipe d'Omerta. La personne concernée n'est pas prévenue.</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Envoyer le signalement</button>
+  <a class="button secondary" href="javascript:history.back()">Annuler</a>
+</form>
+{% endblock %}

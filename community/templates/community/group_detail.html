@@ -1,0 +1,35 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="card">
+  <span class="badge">{{ group.get_kind_display }}</span>
+  {% if group.is_private %}<span class="badge">Privé</span>{% endif %}
+  <h1>{{ group.name }}</h1>
+  {% if group.description %}<p>{{ group.description|linebreaksbr }}</p>{% endif %}
+  {% if is_member or not group.is_private or user.is_staff %}
+    <form method="post" action="{% url 'community:group_toggle' group.slug %}">
+      {% csrf_token %}
+      <button class="{% if is_member %}btn btn-ghost{% else %}btn{% endif %}" type="submit">
+        {% if is_member %}Quitter le groupe{% else %}Rejoindre{% endif %}
+      </button>
+    </form>
+  {% endif %}
+</div>
+{% if can_view_content %}
+  <h2>Annonces récentes</h2>
+  {% for c in calls %}
+    <div class="card"><a href="{% url 'community:call_detail' c.pk %}"><strong>{{ c.title }}</strong></a> <span class="muted">· {{ c.author }}</span></div>
+  {% empty %}
+    <p class="muted">Aucune annonce dans ce groupe.</p>
+  {% endfor %}
+  <h2>Membres ({{ members|length }})</h2>
+  <div class="card">
+    {% for m in members %}
+      <a class="badge" href="{% url 'profile' m.user.username %}">{{ m.user.username }}{% if m.role == 'mod' %} ★{% endif %}</a>
+    {% empty %}
+      <span class="muted">Aucun membre.</span>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="card muted">Groupe privé : demande une invitation au modérateur.</p>
+{% endif %}
+{% endblock %}

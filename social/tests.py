@@ -113,7 +113,7 @@ class FeedTests(Base):
     def test_feed_does_not_run_one_query_per_entry(self):
         LogEntry.objects.bulk_create([LogEntry(user=self.bob, film=self.film) for _ in range(10)])
         Follow.objects.create(follower=self.alice, followed=self.bob)
-        with self.assertNumQueries(4):  # session, utilisateur, comptage, page : constant, pas de N+1
+        with self.assertNumQueries(5):  # session, utilisateur, comptage feed, notifs non lues, page : constant, pas de N+1
             self.client.get(reverse("feed"))
 
 

@@ -11,6 +11,7 @@ urlpatterns = [
     path("communaute/", include("community.urls")),
     path("listes/", include("lists.urls")),
     path("notifications/", include("notifications.urls")),
+    path("avis/", include("social.interactions_urls")),
     path("", include("accounts.urls")),
     path("", include("catalog.urls")),
     path("", include("journal.urls")),

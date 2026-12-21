@@ -1,8 +1,15 @@
 {% extends "core/base.html" %}
 {% block content %}
-<h1>Annonces</h1>
-<form method="get" class="card" style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:end">
-  <div style="flex:1;min-width:160px">
+<div class="page-head">
+  <h1>Annonces</h1>
+  <a class="btn" href="{% url 'community:call_create' %}">+ Publier</a>
+</div>
+<form method="get" class="card filters">
+  <div>
+    <label for="q">Recherche</label>
+    <input id="q" name="q" value="{{ q }}" placeholder="Tchékhov, cadreur, réplique…">
+  </div>
+  <div>
     <label for="category">Catégorie</label>
     <select id="category" name="category">
       <option value="">Toutes</option>
@@ -11,17 +18,34 @@
       {% endfor %}
     </select>
   </div>
+  <div>
+    <label for="campus">Campus</label>
+    <select id="campus" name="campus">
+      <option value="">Tous</option>
+      {% for val, label in campuses %}
+        <option value="{{ val }}" {% if selected_campus == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="status">Statut</label>
+    <select id="status" name="status">
+      <option value="open" {% if selected_status != 'all' %}selected{% endif %}>Ouvertes</option>
+      <option value="all" {% if selected_status == 'all' %}selected{% endif %}>Toutes</option>
+    </select>
+  </div>
   <button class="btn" type="submit">Filtrer</button>
 </form>
 {% for c in calls %}
   <article class="card">
     <span class="badge">{{ c.get_category_display }}</span>
     {% if c.campus %}<span class="badge">{{ c.campus }}</span>{% endif %}
+    {% if not c.is_open %}<span class="badge">Clôturée</span>{% endif %}
     <h2><a href="{% url 'community:call_detail' c.pk %}">{{ c.title }}</a></h2>
-    <p class="muted">{{ c.author }} · {{ c.created_at|date:"d/m/Y H:i" }}</p>
+    <p class="muted">{{ c.author }} · {{ c.created_at|date:"d/m/Y H:i" }} · {{ c.reply_count }} réponse(s)</p>
     <p>{{ c.body|truncatechars:220 }}</p>
   </article>
 {% empty %}
-  <p class="muted">Aucune annonce ouverte pour l'instant.</p>
+  <p class="muted">Aucune annonce ne correspond.</p>
 {% endfor %}
 {% endblock %}

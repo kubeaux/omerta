@@ -63,6 +63,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "notifications.context.unread_count",
             ],
         },
     },
@@ -109,6 +110,7 @@ if os.environ.get("AWS_STORAGE_BUCKET_NAME"):
             "region_name": os.environ.get("AWS_S3_REGION_NAME", "auto"),
             "default_acl": None,
             "querystring_auth": False,
+            **({"custom_domain": os.environ["AWS_S3_CUSTOM_DOMAIN"]} if os.environ.get("AWS_S3_CUSTOM_DOMAIN") else {}),
         },
     }
 

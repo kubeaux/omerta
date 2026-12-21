@@ -1,11 +1,17 @@
 {% extends "core/base.html" %}
 {% block content %}
-<h1>Groupes & promos</h1>
+<div class="page-head">
+  <h1>Groupes & promos</h1>
+  <a class="btn" href="{% url 'community:group_create' %}">+ Créer un groupe</a>
+</div>
 {% for g in groups %}
   <article class="card">
     <span class="badge">{{ g.get_kind_display }}</span>
-    <h2>{{ g.name }}</h2>
-    {% if g.description %}<p>{{ g.description }}</p>{% endif %}
+    {% if g.is_private %}<span class="badge">Privé</span>{% endif %}
+    {% if g.id in user_group_ids %}<span class="badge-accent">Membre</span>{% endif %}
+    <h2><a href="{% url 'community:group_detail' g.slug %}">{{ g.name }}</a></h2>
+    <p class="muted">{{ g.member_count }} membre(s){% if g.campus %} · {{ g.campus }}{% endif %}</p>
+    {% if g.description %}<p>{{ g.description|truncatechars:180 }}</p>{% endif %}
   </article>
 {% empty %}
   <p class="muted">Aucun groupe créé pour l'instant.</p>

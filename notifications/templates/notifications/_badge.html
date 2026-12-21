@@ -1,0 +1,1 @@
+<span id="notif-badge" hx-get="{% url 'notifications:badge' %}" hx-trigger="every 60s" hx-swap="outerHTML">{% if count %} <span class="badge-accent">{{ count }}</span>{% endif %}</span>

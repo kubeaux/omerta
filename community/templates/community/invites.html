@@ -1,0 +1,31 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Inviter des élèves</h1>
+<div class="card">
+  <p>Chaque code fonctionne <strong>1 fois</strong> (valable 30 jours). Lien d'inscription : <code>{{ request.scheme }}://{{ request.get_host }}{% url 'signup' %}</code></p>
+  {% if remaining is None or remaining > 0 %}
+    <form method="post" action="{% url 'community:invite_create' %}" class="filters">
+      {% csrf_token %}
+      <div>
+        <label for="note">Pour qui ? (optionnel)</label>
+        <input id="note" name="note" maxlength="120" placeholder="Ex : Camille promo jeudi">
+      </div>
+      <button class="btn" type="submit">Générer un code</button>
+    </form>
+    {% if remaining is not None %}<p class="muted" style="margin-top:.5rem">{{ remaining }} invitation(s) restante(s) sur {{ max_invites }}.</p>{% endif %}
+  {% else %}
+    <p class="muted">Tu as utilisé tes {{ max_invites }} invitations.</p>
+  {% endif %}
+</div>
+<h2>Tes codes</h2>
+{% for inv in invites %}
+  <div class="card">
+    <code>{{ inv.code }}</code>
+    {% if inv.is_usable %}<span class="badge-accent">Disponible</span>{% else %}<span class="badge">Utilisé / expiré</span>{% endif %}
+    {% if inv.note %}<span class="muted">· {{ inv.note }}</span>{% endif %}
+    {% if inv.expires_at %}<p class="muted" style="margin:.2rem 0 0">Expire le {{ inv.expires_at|date:"d/m/Y" }}</p>{% endif %}
+  </div>
+{% empty %}
+  <p class="muted">Aucun code généré pour le moment.</p>
+{% endfor %}
+{% endblock %}

@@ -1,15 +1,46 @@
 {% extends "core/base.html" %}
 {% block content %}
-<h1>{{ curated.title }}</h1>
-<p class="muted">Par {{ curated.owner }}</p>
-{% if curated.description %}<p>{{ curated.description }}</p>{% endif %}
-{% for item in curated.items.all %}
-  <div class="card">
-    {% if curated.is_ranked %}<strong>#{{ forloop.counter }}</strong> · {% endif %}
-    {% if item.film %}{{ item.film }} <span class="badge">Film</span>{% else %}{{ item.work }} <span class="badge">Scène</span>{% endif %}
-    {% if item.note %}<p class="muted">{{ item.note }}</p>{% endif %}
+<div class="page-head">
+  <div>
+    <h1>{{ curated.title }}</h1>
+    <p class="muted">Par <a href="{% url 'profile' curated.owner.username %}">{{ curated.owner }}</a>{% if curated.is_collaborative %} · collaborative{% endif %}{% if not curated.is_public %} · privée{% endif %}</p>
+  </div>
+  {% if is_owner %}
+    <form method="post" action="{% url 'lists:delete' curated.owner.username curated.slug %}">
+      {% csrf_token %}
+      <button class="btn btn-ghost" type="submit">Supprimer la liste</button>
+    </form>
+  {% endif %}
+</div>
+{% if curated.description %}<p class="card">{{ curated.description|linebreaksbr }}</p>{% endif %}
+{% for item in items %}
+  <div class="card row" style="justify-content:space-between;align-items:center">
+    <div class="grow">
+      {% if curated.is_ranked %}<strong>#{{ forloop.counter }}</strong> · {% endif %}
+      {% if item.film %}
+        <a href="{% url 'film_detail' item.film_id %}"><strong>{{ item.film }}</strong></a> <span class="badge">Film</span>
+      {% else %}
+        <a href="{% url 'community:work_detail' item.work.slug %}"><strong>{{ item.work }}</strong></a> <span class="badge">Scène</span>
+      {% endif %}
+      {% if item.note %}<p class="muted" style="margin:.25rem 0 0">{{ item.note }}</p>{% endif %}
+    </div>
+    {% if item.can_delete %}
+      <form method="post" action="{% url 'lists:item_delete' curated.owner.username curated.slug item.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-ghost" type="submit">Retirer</button>
+      </form>
+    {% endif %}
   </div>
 {% empty %}
   <p class="muted">Liste vide.</p>
 {% endfor %}
+{% if can_add %}
+  <form method="post" action="{% url 'lists:item_add' curated.owner.username curated.slug %}" class="card">
+    {% csrf_token %}
+    <strong>Ajouter un film ou une scène</strong>
+    <p class="muted">Film absent du menu ? Recherche-le d'abord dans <a href="{% url 'search' %}">Films</a> pour l'ajouter au catalogue.</p>
+    {{ item_form.as_p }}
+    <button class="btn" type="submit">Ajouter</button>
+  </form>
+{% endif %}
 {% endblock %}

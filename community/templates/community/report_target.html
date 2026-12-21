@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Signaler</h1>
+<p class="muted">Objet : {{ target_label }}</p>
+<form method="post" class="card">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next_url }}">
+  {{ form.as_p }}
+  <div class="actions">
+    <button class="btn" type="submit">Envoyer le signalement</button>
+    <a class="btn btn-ghost" href="{{ next_url }}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

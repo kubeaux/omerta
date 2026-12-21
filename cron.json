@@ -1,0 +1,6 @@
+{
+  "jobs": [
+    {"command": "0 3 * * * python manage.py purge_signups", "size": "S"},
+    {"command": "15 3 * * * python manage.py purge_imports", "size": "S"}
+  ]
+}

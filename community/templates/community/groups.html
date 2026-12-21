@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Groupes & promos</h1>
+{% for g in groups %}
+  <article class="card">
+    <span class="badge">{{ g.get_kind_display }}</span>
+    <h2>{{ g.name }}</h2>
+    {% if g.description %}<p>{{ g.description }}</p>{% endif %}
+  </article>
+{% empty %}
+  <p class="muted">Aucun groupe créé pour l'instant.</p>
+{% endfor %}
+{% endblock %}

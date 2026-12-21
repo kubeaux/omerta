@@ -15,6 +15,12 @@ def build_user_export(user):
             "email": user.email,
             "bio": user.bio,
             "promo": user.promo,
+            "campus": user.campus,
+            "track": user.track,
+            "year_level": user.year_level,
+            "showreel_url": user.showreel_url,
+            "available_for_scenes": user.available_for_scenes,
+            "available_for_shoots": user.available_for_shoots,
             "date_joined": user.date_joined.isoformat(),
             "last_login": user.last_login.isoformat() if user.last_login else None,
         },
@@ -46,7 +52,16 @@ def build_user_export(user):
                 "status": report.get_status_display(),
                 "created_at": report.created_at.isoformat(),
             }
-            for report in user.reports_made.select_related("entry__user", "entry__film", "profile_user")
+            for report in user.reports_made.select_related(
+                "entry__user",
+                "entry__film",
+                "profile_user",
+                "call",
+                "call_reply__author",
+                "call_reply__call",
+                "entry_comment__author",
+                "work",
+            )
         ],
         "import_history": [
             {"filename": job.filename, "kind": job.get_kind_display(), "created_at": job.created_at.isoformat()}

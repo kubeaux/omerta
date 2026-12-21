@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Scènes, pièces & courts-métrages</h1>
+{% for w in works %}
+  <article class="card">
+    <span class="badge">{{ w.get_kind_display }}</span>
+    <h2><a href="{% url 'community:work_detail' w.slug %}">{{ w.title }}</a></h2>
+    <p class="muted">{{ w.author_or_director }}{% if w.year %} · {{ w.year }}{% endif %}{% if w.venue %} · {{ w.venue }}{% endif %}</p>
+  </article>
+{% empty %}
+  <p class="muted">Aucune œuvre ajoutée pour l'instant.</p>
+{% endfor %}
+{% endblock %}

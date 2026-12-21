@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center">
+  <h1>Notifications</h1>
+  <form method="post" action="{% url 'notifications:mark_all_read' %}">{% csrf_token %}<button class="btn btn-ghost" type="submit">Tout marquer lu</button></form>
+</div>
+{% for n in notifications %}
+  <a href="{{ n.target_url }}" class="card" style="display:block;{% if not n.is_read %}border-color:var(--accent){% endif %}">
+    {{ n.message }} <span class="muted">· {{ n.created_at|date:"d/m/Y H:i" }}</span>
+  </a>
+{% empty %}
+  <p class="muted">Rien de nouveau.</p>
+{% endfor %}
+{% endblock %}

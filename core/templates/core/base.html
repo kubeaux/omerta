@@ -1,49 +1,23 @@
+{% load static %}
 <!doctype html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Omerta{% endblock %}</title>
-  <style>
-    :root { color-scheme: dark; --bg:#111316; --card:#1a1d22; --line:#2c3138; --fg:#eceef1; --muted:#9aa3ad; --accent:#f4b942; }
-    * { box-sizing: border-box; }
-    body { margin: 0; font: 1rem/1.55 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
-    a { color: var(--accent); }
-    nav { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; padding: .8rem 1.25rem; border-bottom: 1px solid var(--line); background: var(--card); }
-    nav .brand { font-weight: 800; text-decoration: none; letter-spacing: .04em; }
-    nav form { margin: 0; display: inline; }
-    nav .spacer { flex: 1; }
-    main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
-    h1 { line-height: 1.15; margin-top: 0; }
-    input, select, textarea, button { font: inherit; padding: .6rem .7rem; border-radius: .5rem; border: 1px solid #444; background: #14171b; color: var(--fg); }
-    input[type=checkbox] { width: auto; padding: 0; }
-    button, .button { background: var(--accent); color: #111316; font-weight: 700; border: 0; cursor: pointer; text-decoration: none; display: inline-block; padding: .6rem 1rem; border-radius: .5rem; }
-    button.secondary, .button.secondary { background: transparent; color: var(--fg); border: 1px solid #555; }
-    button.link { background: none; color: var(--accent); padding: 0; font-weight: 400; text-decoration: underline; }
-    form p { margin: .9rem 0; }
-    form label { display: block; font-weight: 600; margin-bottom: .2rem; }
-    .helptext, .muted { color: var(--muted); font-size: .9rem; }
-    .errorlist { color: #ff7b7b; list-style: none; padding: 0; margin: .2rem 0; }
-    .messages { list-style: none; padding: 0; margin: 0 0 1rem; }
-    .messages li { padding: .6rem .8rem; border-radius: .5rem; background: #23302a; border: 1px solid #2f5a45; margin-bottom: .4rem; }
-    .messages li.error { background: #3a2323; border-color: #7a3535; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1rem; list-style: none; padding: 0; }
-    .poster { width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: .4rem; background: var(--card); display: block; border: 1px solid var(--line); }
-    .poster.empty { display: grid; place-items: center; color: var(--muted); font-size: .8rem; text-align: center; padding: .4rem; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: .6rem; padding: .9rem 1rem; margin-bottom: .8rem; }
-    .row { display: flex; gap: 1rem; align-items: flex-start; }
-    .row > .grow { flex: 1; min-width: 0; }
-    .stars { color: var(--accent); letter-spacing: .1em; white-space: nowrap; }
-    .review { white-space: pre-wrap; }
-    .tabs { display: flex; gap: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1rem; flex-wrap: wrap; }
-    footer { max-width: 52rem; margin: 0 auto; padding: 1rem 1.25rem 2rem; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--line); }
-  </style>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/htmx.min.js' %}" defer></script>
 </head>
-<body>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <nav>
     <a class="brand" href="{% if user.is_authenticated %}{% url 'feed' %}{% else %}{% url 'home' %}{% endif %}">OMERTA</a>
     {% if user.is_authenticated %}
       <a href="{% url 'feed' %}">Fil</a>
+      <a href="{% url 'community:calls' %}">Annonces</a>
+      <a href="{% url 'community:events' %}">Agenda</a>
+      <a href="{% url 'community:works' %}">Scènes</a>
+      <a href="{% url 'community:groups' %}">Groupes</a>
+      <a href="{% url 'lists:index' %}">Listes</a>
       <a href="{% url 'search' %}">Chercher</a>
       <a href="{% url 'members' %}">Membres</a>
       <a href="{% url 'diary' user.username %}">Mon journal</a>
@@ -52,6 +26,7 @@
     {% block nav_links %}{% endblock %}
     <span class="spacer"></span>
     {% if user.is_authenticated %}
+      <a href="{% url 'notifications:inbox' %}">Notifs</a>
       <a href="{% url 'me' %}">{{ user.username }}</a>
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link" type="submit">Déconnexion</button></form>
     {% else %}
@@ -64,6 +39,7 @@
   </main>
   <footer>
     <a href="{% url 'privacy' %}">Confidentialité</a> · <a href="{% url 'legal' %}">Mentions légales</a><br>
+    Plateforme indépendante créée par des élèves, non affiliée au Cours Florent.<br>
     Les données de films proviennent de TMDB. Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.
   </footer>
 </body>

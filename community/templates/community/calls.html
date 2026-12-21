@@ -1,0 +1,27 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Annonces</h1>
+<form method="get" class="card" style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:end">
+  <div style="flex:1;min-width:160px">
+    <label for="category">Catégorie</label>
+    <select id="category" name="category">
+      <option value="">Toutes</option>
+      {% for val, label in categories %}
+        <option value="{{ val }}" {% if selected_category == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="btn" type="submit">Filtrer</button>
+</form>
+{% for c in calls %}
+  <article class="card">
+    <span class="badge">{{ c.get_category_display }}</span>
+    {% if c.campus %}<span class="badge">{{ c.campus }}</span>{% endif %}
+    <h2><a href="{% url 'community:call_detail' c.pk %}">{{ c.title }}</a></h2>
+    <p class="muted">{{ c.author }} · {{ c.created_at|date:"d/m/Y H:i" }}</p>
+    <p>{{ c.body|truncatechars:220 }}</p>
+  </article>
+{% empty %}
+  <p class="muted">Aucune annonce ouverte pour l'instant.</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block content %}
+<article class="card">
+  <span class="badge">{{ work.get_kind_display }}</span>
+  <h1>{{ work.title }}</h1>
+  <p class="muted">{{ work.author_or_director }}{% if work.year %} · {{ work.year }}{% endif %}{% if work.venue %} · {{ work.venue }}{% endif %}</p>
+  {% if work.synopsis %}<p>{{ work.synopsis|linebreaksbr }}</p>{% endif %}
+</article>
+<h2>Crédits</h2>
+{% for cr in work.credits.all %}
+  <div class="card"><strong>{{ cr.user }}</strong> — {{ cr.role }}{% if cr.character_name %} ({{ cr.character_name }}){% endif %}</div>
+{% empty %}
+  <p class="muted">Aucun crédit lié pour l'instant.</p>
+{% endfor %}
+{% endblock %}

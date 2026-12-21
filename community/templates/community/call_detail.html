@@ -1,0 +1,24 @@
+{% extends "core/base.html" %}
+{% block content %}
+<article class="card">
+  <span class="badge">{{ call.get_category_display }}</span>
+  <h1>{{ call.title }}</h1>
+  <p class="muted">Par {{ call.author }} · {{ call.created_at|date:"d/m/Y H:i" }}</p>
+  <p>{{ call.body|linebreaksbr }}</p>
+</article>
+<h2>Réponses ({{ replies|length }})</h2>
+{% for r in replies %}
+  <div class="card">
+    <strong>{{ r.author }}</strong> <span class="muted">· {{ r.created_at|date:"d/m/Y H:i" }}</span>
+    <p>{{ r.body|linebreaksbr }}</p>
+  </div>
+{% empty %}
+  <p class="muted">Aucune réponse pour le moment.</p>
+{% endfor %}
+<form method="post" action="{% url 'community:call_reply' call.pk %}" class="card">
+  {% csrf_token %}
+  <label for="body">Répondre</label>
+  <textarea id="body" name="body" rows="3" required></textarea>
+  <p style="margin-top:.6rem"><button class="btn" type="submit">Envoyer</button></p>
+</form>
+{% endblock %}

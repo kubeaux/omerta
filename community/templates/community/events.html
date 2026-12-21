@@ -1,0 +1,17 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Agenda</h1>
+{% for e in events %}
+  <article class="card">
+    <strong>{{ e.starts_at|date:"d/m/Y H:i" }}</strong> · {{ e.venue }}
+    <h2>{{ e.title }}</h2>
+    {% if e.description %}<p>{{ e.description|linebreaksbr }}</p>{% endif %}
+    <div style="display:flex;gap:.5rem;margin-top:.5rem">
+      <form method="post" action="{% url 'community:event_rsvp' e.pk %}">{% csrf_token %}<input type="hidden" name="status" value="going"><button class="btn" type="submit">J'y vais</button></form>
+      <form method="post" action="{% url 'community:event_rsvp' e.pk %}">{% csrf_token %}<input type="hidden" name="status" value="interested"><button class="btn btn-ghost" type="submit">Intéressé</button></form>
+    </div>
+  </article>
+{% empty %}
+  <p class="muted">Aucun événement à venir.</p>
+{% endfor %}
+{% endblock %}

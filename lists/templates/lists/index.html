@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Listes</h1>
+{% for l in lists %}
+  <article class="card">
+    <h2><a href="{% url 'lists:detail' l.owner.username l.slug %}">{{ l.title }}</a></h2>
+    <p class="muted">Par {{ l.owner }}{% if l.is_collaborative %} · collaborative{% endif %}</p>
+    {% if l.description %}<p>{{ l.description }}</p>{% endif %}
+  </article>
+{% empty %}
+  <p class="muted">Aucune liste pour l'instant.</p>
+{% endfor %}
+{% endblock %}

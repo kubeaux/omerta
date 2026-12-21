@@ -51,6 +51,13 @@ class ExportTests(AccountBase):
         self.assertNotIn("password", text.lower())
         self.assertNotIn(self.alice.password, text)
 
+    def test_export_of_an_undated_entry_has_null_watched_on(self):
+        # (c) export JSON : null, et les passages sans date viennent après les passages datés
+        LogEntry.objects.create(user=self.alice, film=self.film, watched_on=None, review="sans date")
+        LogEntry.objects.create(user=self.alice, film=self.film, watched_on="2024-03-04", review="daté")
+        journal = json.loads(self.client.get(reverse("account_export")).content)["journal"]
+        self.assertEqual([(e["review"], e["watched_on"]) for e in journal], [("daté", "2024-03-04"), ("sans date", None)])
+
     def test_export_keeps_accents_readable(self):
         LogEntry.objects.create(user=self.alice, film=self.film, review="Très émouvant")
         self.assertIn("Très émouvant", self.client.get(reverse("account_export")).content.decode("utf-8"))

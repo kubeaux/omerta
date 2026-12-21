@@ -110,6 +110,25 @@ class FeedTests(Base):
         self.assertEqual(len(self.client.get(reverse("feed")).context["page"]), 20)
         self.assertEqual(len(self.client.get(reverse("feed"), {"page": 2}).context["page"]), 5)
 
+    def test_feed_puts_undated_entries_after_dated_ones_even_if_newer(self):
+        # (b) tri NULLS LAST dans le Fil : un « vu » sans date, créé après, ne passe pas devant
+        Follow.objects.create(follower=self.alice, followed=self.bob)
+        dated = LogEntry.objects.create(user=self.bob, film=self.film, watched_on="2024-01-01", review="daté")
+        older = LogEntry.objects.create(user=self.alice, film=self.film, watched_on="2020-01-01", review="vieux")
+        undated = LogEntry.objects.create(user=self.bob, film=self.film, watched_on=None, review="sans date")
+        self.assertEqual(list(feed_entries(self.alice)), [dated, older, undated])
+        response = self.client.get(reverse("feed"))
+        self.assertEqual(list(response.context["page"]), [dated, older, undated])
+        self.assertContains(response, "date non renseignée", count=1)
+
+    def test_entry_detail_of_an_undated_entry(self):
+        entry = LogEntry.objects.create(user=self.bob, film=self.film, watched_on=None, review="sans date")
+        response = self.client.get(reverse("interactions:entry_detail", args=[entry.pk]))
+        self.assertContains(response, "date non renseignée")
+        self.assertNotContains(response, "vu le")
+        dated = LogEntry.objects.create(user=self.bob, film=self.film, watched_on="2024-01-02")
+        self.assertContains(self.client.get(reverse("interactions:entry_detail", args=[dated.pk])), "vu le 02/01/2024")
+
     def test_feed_does_not_run_one_query_per_entry(self):
         LogEntry.objects.bulk_create([LogEntry(user=self.bob, film=self.film) for _ in range(10)])
         Follow.objects.create(follower=self.alice, followed=self.bob)

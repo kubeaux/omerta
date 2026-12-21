@@ -72,6 +72,21 @@ def resolve_film(row):
     return film_from_data(data) if data else None
 
 
+def _complete_undated(user, film, row):
+    """Un passage daté du journal complète, plutôt que de doubler, un « vu » sans date (NULL ≠ NULL en SQL)."""
+    undated = LogEntry.objects.filter(user=user, film=film, watched_on__isnull=True).first()
+    if undated is None:
+        return False
+    undated.watched_on = row.watched_on
+    undated.rewatch = row.rewatch
+    if row.rating is not None:
+        undated.rating = row.rating
+    if row.review:
+        undated.review = row.review
+    undated.save()
+    return True
+
+
 def process_row(row):
     """Met à jour `row` (sans la sauvegarder). Lève TMDBError si TMDB est en panne."""
     try:
@@ -86,8 +101,21 @@ def process_row(row):
     user = row.job.user
     if row.job.kind == ImportJob.Kind.WATCHLIST:
         _, created = WatchlistItem.objects.get_or_create(user=user, film=film)
+    elif row.job.kind == ImportJob.Kind.WATCHED:
+        # Films « vus » : toujours sans date. Rien n'est ajouté si le film est déjà dans le journal,
+        # sauf une note, qui complète un passage sans date et sans note (ordre des fichiers indifférent).
+        existing = LogEntry.objects.filter(user=user, film=film)
+        if not existing.exists():
+            LogEntry.objects.create(user=user, film=film, watched_on=None, rating=row.rating)
+            created = True
+        elif row.rating is not None:
+            created = bool(existing.filter(watched_on__isnull=True, rating__isnull=True).update(rating=row.rating))
+        else:
+            created = False
     elif LogEntry.objects.filter(user=user, film=film, watched_on=row.watched_on).exists():
         created = False
+    elif _complete_undated(user, film, row):
+        created = True
     else:
         LogEntry.objects.create(
             user=user, film=film, watched_on=row.watched_on, rating=row.rating, review=row.review, rewatch=row.rewatch

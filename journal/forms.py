@@ -24,10 +24,11 @@ class LogEntryForm(forms.ModelForm):
         model = LogEntry
         fields = ("watched_on", "rating", "review", "rewatch", "liked")
         widgets = {"watched_on": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+        help_texts = {"watched_on": "Facultative : laisse vide si tu ne sais plus quand."}
 
     def clean_watched_on(self):
         value = self.cleaned_data["watched_on"]
-        if value > timezone.localdate():
+        if value is not None and value > timezone.localdate():
             raise forms.ValidationError("Cette date est dans le futur.")
         return value
 

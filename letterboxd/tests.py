@@ -214,6 +214,67 @@ class ImporterTests(Base):
         importer.process_batch(job)
         self.assertEqual(LogEntry.objects.count(), 2)
 
+    def test_watched_import_skips_films_already_in_journal(self):
+        seen = Film.objects.create(tmdb_id=1, title="Alien", year=1979)
+        Film.objects.create(tmdb_id=2, title="Heat", year=1995)
+        LogEntry.objects.create(user=self.alice, film=seen, watched_on="2025-05-05")
+        rows = [
+            {"title": "Alien", "year": 1979, "watched_on": "2024-12-30"},
+            {"title": "Heat", "year": 1995, "watched_on": "2024-12-30", "rating": "4.5"},
+        ]
+        job = self.make_job(rows, kind="watched")
+        importer.process_batch(job)
+        statuses = [r.status for r in job.rows.order_by("line")]
+        self.assertEqual(statuses, [ImportRow.Status.DUPLICATE, ImportRow.Status.IMPORTED])
+        self.assertEqual(LogEntry.objects.filter(user=self.alice, film=seen).count(), 1)
+        heat = LogEntry.objects.get(user=self.alice, film__title="Heat")
+        self.assertEqual(str(heat.rating), "4.5")
+        self.assertIsNone(heat.watched_on)  # la « Date » de watched.csv n'est pas une date de visionnage
+
+    def test_watched_import_never_stores_a_watched_date(self):
+        # (a) watched.csv / ratings.csv : watched_on=None, même si le CSV porte une Date
+        Film.objects.create(tmdb_id=3, title="Parasite", year=2019)
+        content = csv_bytes(["Date", "Name", "Year", "Rating"], ["2024-12-30", "Parasite", "2019", "4.5"])
+        parsed = parser.parse(content, "watched").rows[0]
+        self.assertIsNone(parsed["watched_on"])
+        self.assertEqual(parsed["problem"], "")  # pas d'erreur « date manquante » pour ce type
+        job = self.make_job([{"title": "Parasite", "year": 2019, "watched_on": None, "rating": "4.5"}], kind="watched")
+        importer.process_batch(job)
+        self.assertIsNone(LogEntry.objects.get().watched_on)
+
+    def test_diary_still_requires_a_date_but_watched_does_not(self):
+        content = csv_bytes(["Name", "Year"], ["A", "2000"])
+        self.assertIn("manquante", parser.parse(content, "diary").rows[0]["problem"])
+        self.assertEqual(parser.parse(content, "watched").rows[0]["problem"], "")
+
+    def test_watched_import_is_idempotent_with_null_dates(self):
+        # NULL ≠ NULL en SQL : le contrôle de doublon ne doit pas reposer sur watched_on=NULL
+        Film.objects.create(tmdb_id=3, title="Parasite", year=2019)
+        rows = [{"title": "Parasite", "year": 2019, "watched_on": None}]
+        importer.process_batch(self.make_job(rows, kind="watched"))
+        again = self.make_job(rows, kind="watched")
+        importer.process_batch(again)
+        self.assertEqual(again.rows.get().status, ImportRow.Status.DUPLICATE)
+        self.assertEqual(LogEntry.objects.count(), 1)
+
+    def test_ratings_complete_an_undated_unrated_entry_whatever_the_file_order(self):
+        film = Film.objects.create(tmdb_id=3, title="Parasite", year=2019)
+        importer.process_batch(self.make_job([{"title": "Parasite", "year": 2019, "watched_on": None}], kind="watched"))
+        rated = self.make_job([{"title": "Parasite", "year": 2019, "watched_on": None, "rating": "4.5"}], kind="watched")
+        importer.process_batch(rated)
+        entry = LogEntry.objects.get(film=film)
+        self.assertEqual((str(entry.rating), entry.watched_on), ("4.5", None))
+        self.assertEqual(rated.rows.get().status, ImportRow.Status.IMPORTED)
+
+    def test_dated_diary_row_completes_the_undated_entry_instead_of_duplicating_it(self):
+        film = Film.objects.create(tmdb_id=3, title="Parasite", year=2019)
+        LogEntry.objects.create(user=self.alice, film=film, watched_on=None)
+        job = self.make_job([{"title": "Parasite", "year": 2019, "watched_on": "2024-05-01", "rating": "4.0", "review": "Génial"}])
+        importer.process_batch(job)
+        entry = LogEntry.objects.get()
+        self.assertEqual((str(entry.watched_on), str(entry.rating), entry.review), ("2024-05-01", "4.0", "Génial"))
+        self.assertEqual(job.rows.get().status, ImportRow.Status.IMPORTED)
+
     def test_watchlist_import(self):
         film = Film.objects.create(tmdb_id=1, title="Alien", year=1979)
         job = self.make_job([{"title": "Alien", "year": 1979, "watched_on": None}], kind="watchlist")
@@ -346,6 +407,14 @@ class ExportTests(Base):
         self.assertEqual(rows[0], ["tmdbID", "Title", "Year", "Rating", "WatchedDate", "Rewatch", "Review"])
         self.assertEqual(rows[1], ["1", "Alien, le huitième passager", "1979", "4.5", "2024-01-02", "true", 'Il dit "non",\nvraiment.'])
         self.assertEqual(len(rows), 2)
+
+    def test_export_of_an_undated_entry_has_an_empty_date_and_is_listed_last(self):
+        # (c) export CSV : chaîne vide, pas d'appel .isoformat() sur None, passages sans date en dernier
+        LogEntry.objects.create(user=self.alice, film=self.film, watched_on=None, rating=Decimal("3.0"))
+        LogEntry.objects.create(user=self.alice, film=self.film, watched_on="2024-01-02")
+        rows = list(csv.reader(io.StringIO(self.client.get(reverse("export_journal")).content.decode("utf-8"))))
+        self.assertEqual([r[4] for r in rows[1:]], ["2024-01-02", ""])
+        self.assertEqual(rows[2][3], "3.0")
 
     def test_empty_export_has_header_only(self):
         rows = list(csv.reader(io.StringIO(self.client.get(reverse("export_journal")).content.decode())))

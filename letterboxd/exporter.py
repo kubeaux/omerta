@@ -1,5 +1,6 @@
 import csv
 
+from django.db.models import F
 from django.http import HttpResponse
 from django.utils import timezone
 
@@ -13,7 +14,7 @@ def journal_csv_response(user):
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     writer = csv.writer(response)
     writer.writerow(HEADER)
-    entries = user.log_entries.select_related("film").order_by("watched_on", "created_at")
+    entries = user.log_entries.select_related("film").order_by(F("watched_on").asc(nulls_last=True), "created_at")
     for entry in entries.iterator():
         writer.writerow(
             [
@@ -21,7 +22,7 @@ def journal_csv_response(user):
                 entry.film.title,
                 entry.film.year or "",
                 entry.rating if entry.rating is not None else "",
-                entry.watched_on.isoformat(),
+                entry.watched_on.isoformat() if entry.watched_on else "",
                 "true" if entry.rewatch else "false",
                 entry.review,
             ]

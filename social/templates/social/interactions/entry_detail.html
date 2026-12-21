@@ -1,7 +1,7 @@
 {% extends "core/base.html" %}
 {% block content %}
 <article class="card">
-  <p class="muted"><a href="{% url 'profile' entry.user.username %}">{{ entry.user }}</a> · vu le {{ entry.watched_on|date:"d/m/Y" }}</p>
+  <p class="muted"><a href="{% url 'profile' entry.user.username %}">{{ entry.user }}</a> · {% if entry.watched_on %}vu le {{ entry.watched_on|date:"d/m/Y" }}{% else %}date non renseignée{% endif %}</p>
   <h1><a href="{% url 'film_detail' entry.film_id %}">{{ entry.film }}</a></h1>
   {% if entry.rating %}<p class="stars">{{ entry.rating }} / 5</p>{% endif %}
   {% if entry.review %}<p class="review">{{ entry.review }}</p>{% endif %}

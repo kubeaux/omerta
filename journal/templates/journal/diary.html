@@ -6,8 +6,9 @@
   <strong>Journal</strong>
   <a href="{% url 'watchlist' member.username %}">À voir</a>
 </div>
-{% for entry in page %}
-  {% include "journal/_entry.html" with entry=entry show_film=True show_actions=True %}
+{% for entry in entries %}
+  {% if entry.starts_undated %}<h2 id="sans-date">Vus (date non renseignée)</h2>{% endif %}
+  {% include "journal/_entry.html" with entry=entry show_film=True show_actions=True hide_undated=True %}
 {% empty %}
   <p class="muted">Aucun film dans ce journal pour l'instant.</p>
 {% endfor %}

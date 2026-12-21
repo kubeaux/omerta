@@ -8,6 +8,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from journal.models import ENTRY_ORDERING
 from social.models import Follow
 
 from .exports import build_user_export
@@ -42,7 +43,7 @@ def profile(request, username):
     entries = profile_user.log_entries
     context = {
         "profile_user": profile_user,
-        "recent_entries": entries.select_related("film")[:6],
+        "recent_entries": entries.select_related("film").order_by(*ENTRY_ORDERING)[:6],
         "stats": entries.aggregate(entries_count=Count("id"), average=Avg("rating")),
         "watchlist_count": profile_user.watchlist_items.count(),
         "followers_count": profile_user.follower_set.count(),

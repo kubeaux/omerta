@@ -1,3 +1,4 @@
+from django.db.models import F
 from django.utils import timezone
 
 
@@ -7,7 +8,7 @@ def build_user_export(user):
     Ne contient ni mot de passe ni donnée d'autres membres, à part leurs pseudonymes
     (qui suivent / sont suivis).
     """
-    entries = user.log_entries.select_related("film").order_by("watched_on", "created_at")
+    entries = user.log_entries.select_related("film").order_by(F("watched_on").asc(nulls_last=True), "created_at")
     return {
         "exported_at": timezone.now().isoformat(),
         "account": {
@@ -29,7 +30,7 @@ def build_user_export(user):
                 "film": entry.film.title,
                 "film_year": entry.film.year,
                 "tmdb_id": entry.film.tmdb_id,
-                "watched_on": entry.watched_on.isoformat(),
+                "watched_on": entry.watched_on.isoformat() if entry.watched_on else None,
                 "rating": str(entry.rating) if entry.rating is not None else None,
                 "review": entry.review,
                 "rewatch": entry.rewatch,

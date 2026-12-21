@@ -5,6 +5,7 @@ from django.db import models
 class ImportJob(models.Model):
     class Kind(models.TextChoices):
         DIARY = "diary", "Journal, notes et avis"
+        WATCHED = "watched", "Films vus (watched.csv, ratings.csv)"
         WATCHLIST = "watchlist", "Liste « à voir »"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="import_jobs")

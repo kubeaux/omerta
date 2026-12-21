@@ -8,7 +8,7 @@ from catalog.context import film_page_context
 from catalog.models import Film
 
 from .forms import LogEntryForm
-from .models import LogEntry, WatchlistItem
+from .models import ENTRY_ORDERING, LogEntry, WatchlistItem
 
 PAGE_SIZE = 30
 
@@ -61,9 +61,13 @@ def watchlist_toggle(request, film_pk):
 
 def diary(request, username):
     member = get_object_or_404(User, username=username, is_active=True)
-    entries = member.log_entries.select_related("film")
+    entries = member.log_entries.select_related("film").order_by(*ENTRY_ORDERING)
     page = Paginator(entries, PAGE_SIZE).get_page(request.GET.get("page"))
-    return render(request, "journal/diary.html", {"member": member, "page": page})
+    items = list(page)
+    for position, entry in enumerate(items):
+        # Les passages sans date sont triés en dernier : on ouvre leur section au premier d'entre eux.
+        entry.starts_undated = entry.watched_on is None and (position == 0 or items[position - 1].watched_on is not None)
+    return render(request, "journal/diary.html", {"member": member, "page": page, "entries": items})
 
 
 def watchlist_page(request, username):

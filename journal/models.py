@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import F
 from django.utils import timezone
 
 MIN_RATING = Decimal("0.5")
@@ -20,12 +21,18 @@ def today():
     return timezone.localdate()
 
 
+# Du plus récent au plus ancien ; les passages sans date (NULL) en dernier. Sans `nulls_last`,
+# PostgreSQL place les NULL en premier dans un tri décroissant.
+ENTRY_ORDERING = (F("watched_on").desc(nulls_last=True), "-created_at")
+
+
 class LogEntry(models.Model):
     """Un « j'ai vu » : un passage devant un film (on peut revoir un film plusieurs fois)."""
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="log_entries")
     film = models.ForeignKey("catalog.Film", on_delete=models.PROTECT, related_name="log_entries")
-    watched_on = models.DateField("vu le", default=today)
+    # Facultative : un film peut être « vu » sans qu'on sache quand (imports Letterboxd watched/ratings).
+    watched_on = models.DateField("vu le", null=True, blank=True, default=today)
     rating = models.DecimalField(
         "note", max_digits=2, decimal_places=1, null=True, blank=True, validators=[validate_half_step]
     )
@@ -35,7 +42,7 @@ class LogEntry(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["-watched_on", "-created_at"]
+        ordering = ENTRY_ORDERING
         verbose_name = "passage"
         constraints = [
             models.CheckConstraint(
@@ -44,12 +51,12 @@ class LogEntry(models.Model):
             ),
         ]
         indexes = [
-            models.Index(fields=["user", "-watched_on"]),
+            models.Index("user", F("watched_on").desc(nulls_last=True), name="logentry_user_watched_idx"),
             models.Index(fields=["film", "-created_at"]),
         ]
 
     def __str__(self):
-        return f"{self.user} · {self.film} · {self.watched_on}"
+        return f"{self.user} · {self.film} · {self.watched_on or 'date non renseignée'}"
 
 
 class WatchlistItem(models.Model):

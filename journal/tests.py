@@ -223,3 +223,65 @@ class FilmPageAndProfileTests(Base):
         self.assertEqual(response.context["stats"]["entries_count"], 1)
         self.assertEqual(response.context["watchlist_count"], 1)
         self.assertContains(response, "Derniers films vus")
+
+
+class UndatedEntryTests(Base):
+    """Un film peut être « vu » sans date : tri (NULLS LAST sur PostgreSQL), formulaires et rendu."""
+
+    def make_entries(self):
+        self.old = LogEntry.objects.create(user=self.alice, film=self.film, watched_on="2020-01-01", review="ancien")
+        self.new = LogEntry.objects.create(user=self.alice, film=self.film, watched_on="2024-01-01", review="récent")
+        # créé en dernier : sans `nulls_last`, PostgreSQL le placerait tout en haut d'un tri décroissant
+        self.undated = LogEntry.objects.create(user=self.alice, film=self.film, watched_on=None, review="sans date")
+
+    def test_default_ordering_puts_undated_entries_last(self):
+        self.make_entries()
+        self.assertEqual(list(LogEntry.objects.all()), [self.new, self.old, self.undated])
+
+    def test_diary_lists_dated_first_then_a_distinct_undated_section(self):
+        self.make_entries()
+        response = self.client.get(reverse("diary", args=["alice"]))
+        self.assertEqual(list(response.context["page"]), [self.new, self.old, self.undated])
+        html = response.content.decode()
+        self.assertEqual(html.count("Vus (date non renseignée)"), 1)
+        self.assertGreater(html.index("Vus (date non renseignée)"), html.index("récent"))
+        self.assertLess(html.index("Vus (date non renseignée)"), html.index("sans date"))
+        self.assertNotIn("· date non renseignée", html)  # la section le dit déjà : pas de répétition par ligne
+
+    def test_diary_without_undated_entries_has_no_section(self):
+        LogEntry.objects.create(user=self.alice, film=self.film, watched_on="2024-01-01")
+        self.assertNotContains(self.client.get(reverse("diary", args=["alice"])), "date non renseignée")
+
+    def test_profile_recent_entries_skip_undated_ones_when_dated_exist(self):
+        self.make_entries()
+        recent = list(self.client.get(reverse("profile", args=["alice"])).context["recent_entries"])
+        self.assertEqual(recent, [self.new, self.old, self.undated])
+
+    def test_log_form_accepts_an_empty_date(self):
+        response = self.log(watched_on="")
+        self.assertRedirects(response, reverse("film_detail", args=[self.film.pk]))
+        self.assertIsNone(LogEntry.objects.get().watched_on)
+
+    def test_log_form_is_prefilled_with_today_but_clearable(self):
+        response = self.client.get(reverse("film_detail", args=[self.film.pk]))
+        self.assertEqual(response.context["log_form"]["watched_on"].value(), timezone.localdate())
+        self.assertFalse(response.context["log_form"].fields["watched_on"].required)
+
+    def test_future_date_is_still_refused(self):
+        tomorrow = (timezone.localdate() + timedelta(days=1)).isoformat()
+        self.log(watched_on=tomorrow)
+        self.assertEqual(LogEntry.objects.count(), 0)
+
+    def test_edit_can_clear_and_set_the_date(self):
+        entry = LogEntry.objects.create(user=self.alice, film=self.film, watched_on="2024-01-01")
+        self.client.post(reverse("log_edit", args=[entry.pk]), {"watched_on": "", "rating": "", "review": ""})
+        entry.refresh_from_db()
+        self.assertIsNone(entry.watched_on)
+        self.assertEqual(self.client.get(reverse("log_edit", args=[entry.pk])).status_code, 200)
+        self.client.post(reverse("log_edit", args=[entry.pk]), {"watched_on": "2023-02-03", "rating": "", "review": ""})
+        entry.refresh_from_db()
+        self.assertEqual(str(entry.watched_on), "2023-02-03")
+
+    def test_str_of_an_undated_entry(self):
+        entry = LogEntry.objects.create(user=self.alice, film=self.film, watched_on=None)
+        self.assertIn("date non renseignée", str(entry))

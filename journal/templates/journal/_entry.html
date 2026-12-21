@@ -10,7 +10,7 @@
       {% if entry.rating %}<span class="stars" title="{{ entry.rating }} / 5">{{ entry.rating|stars }}</span>{% endif %}
       {% if entry.liked %}<span class="stars" title="Coup de cœur">♥</span>{% endif %}
       {% if entry.rewatch %}<span class="muted">↻ revu</span>{% endif %}
-      <span class="muted">· {{ entry.watched_on|date:"j F Y" }}</span>
+      {% if entry.watched_on %}<span class="muted">· {{ entry.watched_on|date:"j F Y" }}</span>{% elif not hide_undated %}<span class="muted">· date non renseignée</span>{% endif %}
       {% if entry.review %}<p class="review">{{ entry.review }}</p>{% endif %}
       {% if entry.review and entry.user_id != user.id %}<a class="muted" href="{% url 'report_entry' entry.pk %}">Signaler</a>{% endif %}
       {% if show_actions and entry.user_id == user.id %}

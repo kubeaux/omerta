@@ -130,6 +130,8 @@ def parse(content, kind):
             if len(result.rows) >= MAX_ROWS:
                 raise ParseError(f"Trop de lignes (maximum {MAX_ROWS}). Découpe le fichier.")
             watched_on = parse_date(cell(row, "watched_on")) or parse_date(cell(row, "date"))
+            if kind == "watched":
+                watched_on = None  # « Date » de watched.csv / ratings.csv = date de saisie, pas de visionnage
             problem = ""
             if kind == "diary":
                 if watched_on is None:

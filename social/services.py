@@ -1,6 +1,6 @@
 from django.db.models import Avg, Count, Q
 
-from journal.models import LogEntry
+from journal.models import ENTRY_ORDERING, LogEntry
 
 from .models import Follow
 
@@ -15,7 +15,7 @@ def feed_entries(user):
     """Passages de l'utilisateur et des membres qu'il suit, du plus récent au plus ancien."""
     return LogEntry.objects.filter(
         Q(user=user) | Q(user__in=following_ids(user)), user__is_active=True
-    ).select_related("user", "film")
+    ).select_related("user", "film").order_by(*ENTRY_ORDERING)
 
 
 def film_social_context(user, film):

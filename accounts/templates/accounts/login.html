@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% block title %}Connexion · Omerta{% endblock %}
+{% block content %}
+<h1>Connexion</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit">Se connecter</button>
+</form>
+<p class="muted">Pas encore de compte ? Il te faut un code d'invitation : <a href="{% url 'signup' %}">créer mon compte</a>.</p>
+{% endblock %}

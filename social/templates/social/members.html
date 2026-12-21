@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block title %}Membres · Omerta{% endblock %}
+{% block content %}
+<h1>Membres</h1>
+<form method="get" action="{% url 'members' %}">
+  <input type="search" name="q" value="{{ query }}" placeholder="Nom ou promo" maxlength="100">
+  <button type="submit">Chercher</button>
+</form>
+{% for member in page %}
+  {% include "social/_member_row.html" %}
+{% empty %}
+  <p class="muted">Aucun membre trouvé.</p>
+{% endfor %}
+{% include "core/_pagination.html" %}
+{% endblock %}

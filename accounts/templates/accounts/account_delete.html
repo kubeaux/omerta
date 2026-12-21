@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% block title %}Supprimer mon compte · Omerta{% endblock %}
+{% block content %}
+<h1>Supprimer mon compte</h1>
+<p>Cette action est <strong>définitive</strong> : ton profil, tes passages, tes avis, ta liste « à voir » et tes abonnements seront effacés. Pense à <a href="{% url 'account_export' %}">télécharger tes données</a> avant.</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Supprimer définitivement mon compte</button>
+  <a class="button secondary" href="{% url 'account_data' %}">Annuler</a>
+</form>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% load journal_extras %}
+<section>
+  <p class="muted">
+    {% if stats.ratings_count %}Note moyenne : <span class="stars">{{ stats.average|floatformat:1 }} / 5</span> ({{ stats.ratings_count }} note{{ stats.ratings_count|pluralize }}){% else %}Pas encore de note.{% endif %}
+    · {{ stats.views_count }} passage{{ stats.views_count|pluralize }}
+  </p>
+  <form method="post" action="{% url 'watchlist_toggle' film.pk %}">
+    {% csrf_token %}
+    <button class="secondary" type="submit">{% if in_watchlist %}Retirer de ma liste « à voir »{% else %}+ À voir{% endif %}</button>
+  </form>
+
+  <h2>Ajouter à mon journal</h2>
+  <form method="post" action="{% url 'log_create' film.pk %}">
+    {% csrf_token %}
+    {{ log_form.as_p }}
+    <button type="submit">Enregistrer</button>
+  </form>
+
+  {% if my_entries %}
+    <h2>Mes passages</h2>
+    {% for entry in my_entries %}{% include "journal/_entry.html" with entry=entry show_actions=True %}{% endfor %}
+  {% endif %}
+</section>

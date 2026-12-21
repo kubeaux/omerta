@@ -1,0 +1,58 @@
+{% extends "core/base.html" %}
+{% block title %}Import · Omerta{% endblock %}
+{% block content %}
+<h1>Import de {{ job.filename|default:"ton fichier" }}</h1>
+
+<div class="card" id="progress" data-step-url="{% url 'import_step' job.pk %}" data-csrf="{{ csrf_token }}" data-pending="{{ counts.pending }}">
+  <p id="progress-text">
+    <strong>{{ counts.done }}</strong> / {{ counts.total }} lignes traitées :
+    {{ counts.imported }} importée{{ counts.imported|pluralize }},
+    {{ counts.duplicate }} déjà présente{{ counts.duplicate|pluralize }},
+    {{ counts.unmatched }} introuvable{{ counts.unmatched|pluralize }},
+    {{ counts.error }} en erreur.
+  </p>
+  {% if counts.pending %}
+    <noscript>
+      <form method="post" action="{% url 'import_step' job.pk %}">{% csrf_token %}<button type="submit">Traiter les 25 lignes suivantes</button></form>
+    </noscript>
+  {% else %}
+    <p>Terminé.</p>
+  {% endif %}
+  {% if counts.error %}
+    <form method="post" action="{% url 'import_retry' job.pk %}">{% csrf_token %}<button class="secondary" type="submit">Réessayer les lignes en échec à cause de TMDB</button></form>
+  {% endif %}
+</div>
+
+{% if problems %}
+  <h2>À vérifier</h2>
+  <p class="muted">Ces lignes n'ont pas été importées (ligne du fichier, titre, raison).</p>
+  <ul>
+    {% for row in problems %}
+      <li>#{{ row.line }} · <strong>{{ row.title }}</strong>{% if row.year %} ({{ row.year }}){% endif %} : {{ row.message|default:row.get_status_display }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+<p><a class="button" href="{% url 'diary' user.username %}">Voir mon journal</a> <a class="button secondary" href="{% url 'import_upload' %}">Autre import</a></p>
+
+<script>
+(function () {
+  var box = document.getElementById("progress");
+  if (!box || Number(box.dataset.pending) === 0) return;
+  var text = document.getElementById("progress-text");
+  function step() {
+    fetch(box.dataset.stepUrl, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {"X-CSRFToken": box.dataset.csrf, "Accept": "application/json"}
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      text.textContent = d.done + " / " + d.total + " lignes traitées…";
+      if (d.pending > 0 && d.handled > 0 && !d.tmdb_down) { step(); } else { location.reload(); }
+    }).catch(function () {
+      text.textContent = "Connexion perdue. Recharge la page pour continuer.";
+    });
+  }
+  step();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "core/base.html" %}
+{% block title %}Modifier un passage · Omerta{% endblock %}
+{% block content %}
+<h1>Modifier : {{ entry.film.title }}</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Enregistrer</button>
+  <a class="button secondary" href="{% url 'film_detail' entry.film.pk %}">Annuler</a>
+</form>
+{% endblock %}

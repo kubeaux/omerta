@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% block title %}Créer mon compte · Omerta{% endblock %}
+{% block content %}
+<h1>Créer mon compte</h1>
+<p class="muted">L'accès est sur invitation. Ton code t'a été remis par la personne qui gère Omerta.</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Créer mon compte</button>
+</form>
+<p class="muted">Déjà inscrit ? <a href="{% url 'login' %}">Se connecter</a>. En créant un compte tu acceptes la <a href="{% url 'privacy' %}">politique de confidentialité</a>.</p>
+{% endblock %}

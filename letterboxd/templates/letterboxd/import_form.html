@@ -1,0 +1,23 @@
+{% extends "core/base.html" %}
+{% block title %}Importer · Omerta{% endblock %}
+{% block content %}
+<h1>Importer ou exporter</h1>
+
+<h2>Importer un fichier CSV</h2>
+<p class="muted">
+  Depuis Letterboxd : Paramètres → Données → Exporter, puis choisis ici un fichier de l'archive
+  (par exemple <code>diary.csv</code>, <code>ratings.csv</code>, <code>reviews.csv</code> ou <code>watchlist.csv</code>).
+  Les colonnes reconnues sont : <code>Title</code> ou <code>Name</code>, <code>Year</code>, <code>Rating</code>,
+  <code>Watched Date</code> (ou <code>Date</code>), <code>Review</code>, <code>Rewatch</code>, <code>tmdbID</code>.
+  Un fichier à la fois. Omerta n'est pas affilié à Letterboxd.
+</p>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Envoyer</button>
+</form>
+
+<h2>Exporter mon journal</h2>
+<p><a class="button secondary" href="{% url 'export_journal' %}">Télécharger mon journal (CSV)</a></p>
+<p class="muted">Un passage par ligne : tmdbID, Title, Year, Rating, WatchedDate, Rewatch, Review.</p>
+{% endblock %}

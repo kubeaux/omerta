@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block title %}Fil · Omerta{% endblock %}
+{% block content %}
+<h1>Fil d'activité</h1>
+{% for entry in page %}
+  {% include "journal/_entry.html" with entry=entry show_film=True show_user=True %}
+{% empty %}
+  <div class="card">
+    <p><strong>Ton fil est vide.</strong></p>
+    <p class="muted">Il montre ce que tu as vu et ce que voient les membres que tu suis.</p>
+    <p><a class="button" href="{% url 'search' %}">Chercher un film</a> <a class="button secondary" href="{% url 'members' %}">Trouver des membres</a></p>
+  </div>
+{% endfor %}
+{% include "core/_pagination.html" %}
+{% endblock %}

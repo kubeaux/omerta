@@ -5,6 +5,8 @@ from .forms import SignupForm
 
 
 def home(request):
+    if request.user.is_authenticated:
+        return redirect("feed")
     form = SignupForm(request.POST or None)
     if form.is_valid():
         form.save()
@@ -17,7 +19,11 @@ def thanks(request):
 
 
 def privacy(request):
-    context = {"contact": settings.CONTACT_EMAIL, "controller": settings.CONTROLLER_NAME}
+    context = {
+        "contact": settings.CONTACT_EMAIL,
+        "controller": settings.CONTROLLER_NAME,
+        "min_age": settings.MIN_AGE,
+    }
     return render(request, "waitlist/privacy.html", context)
 
 

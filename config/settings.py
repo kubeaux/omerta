@@ -20,7 +20,12 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "core",
     "accounts",
+    "catalog",
+    "journal",
+    "social",
+    "letterboxd",
     "waitlist",
 ]
 
@@ -31,6 +36,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "core.middleware.LoginRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -86,3 +92,16 @@ CSRF_COOKIE_SECURE = not DEBUG
 
 SECURE_SSL_REDIRECT = os.environ.get("SECURE_SSL_REDIRECT") == "1"
 SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "0"))
+
+# Application : connexion obligatoire partout, sauf ces pages publiques (noms d'URL).
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "feed"
+LOGOUT_REDIRECT_URL = "home"
+PUBLIC_URL_NAMES = {"home", "thanks", "privacy", "legal", "login", "signup"}
+PUBLIC_PATH_PREFIXES = ("/admin/", "/static/")
+
+# Âge minimum pour créer un compte (🛑 décision à confirmer : 18 par prudence).
+MIN_AGE = int(os.environ.get("MIN_AGE", "18"))
+
+# Jeton TMDB (« API Read Access Token »). Vide = la recherche de films est désactivée.
+TMDB_TOKEN = os.environ.get("TMDB_TOKEN", "")
